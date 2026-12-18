@@ -1,30 +1,71 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
 
-import Navbar from "./components/Navbar";
+// Components
+import ProtectedRoute from "./auth/ProtectedRoutes";
+import ProtectedLayout from "./layouts/ProtectedLayout";
 
+// Pages
+import Login from "./pages/Login";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
 import Contact from "./pages/Contact";
-import Login from "./pages/Login";
-
-import "./App.css";
 
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
+      <Routes>
 
-      <div className="page-content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/login" element={<Login />} />
-        </Routes>
-      </div>
+        {/* Public Route - No Navbar */}
+        <Route
+          path="/login"
+          element={
+            localStorage.getItem("isLoggedIn") === "true"
+              ? <Navigate to="/" replace />
+              : <Login />
+          }
+        />
+
+        {/* Protected Routes - Navbar appears here */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedLayout />}>
+
+            <Route
+              path="/"
+              element={<Home />}
+            />
+
+            <Route
+              path="/about"
+              element={<About />}
+            />
+
+            <Route
+              path="/services"
+              element={<Services />}
+            />
+
+            <Route
+              path="/contact"
+              element={<Contact />}
+            />
+
+          </Route>
+        </Route>
+
+        {/* Unknown URL */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
+      </Routes>
     </BrowserRouter>
   );
 }

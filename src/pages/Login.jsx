@@ -1,7 +1,10 @@
 
 import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -11,8 +14,8 @@ function Login() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((prevData) => ({
-      ...prevData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value
     }));
   };
@@ -20,14 +23,36 @@ function Login() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    console.log("Login Data:", formData);
+    if (!formData.email || !formData.password) {
+      alert("Please enter email and password");
+      return;
+    }
+
+    localStorage.setItem("isLoggedIn", "true");
+    localStorage.setItem("userEmail", formData.email);
+
+    const redirectPath = location.state?.from?.pathname || "/";
+
+    navigate(redirectPath, { replace: true });
   };
 
   return (
-    <div>
-      <h1>Login Page</h1>
-
-      <form onSubmit={handleSubmit}>
+    <div style={{
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      minHeight: "80vh"
+    }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          width: "350px",
+          padding: "30px",
+          border: "1px solid #ddd",
+          borderRadius: "10px"
+        }}
+      >
+        <h2 style={{ textAlign: "center" }}>Login</h2>
 
         <input
           type="email"
@@ -35,9 +60,8 @@ function Login() {
           placeholder="Enter Email"
           value={formData.email}
           onChange={handleChange}
+          style={{ width: "100%", padding: "12px", margin: "12px 0" }}
         />
-
-        <br /><br />
 
         <input
           type="password"
@@ -45,11 +69,13 @@ function Login() {
           placeholder="Enter Password"
           value={formData.password}
           onChange={handleChange}
+          style={{ width: "100%", padding: "12px", margin: "12px 0" }}
         />
 
-        <br /><br />
-
-        <button type="submit">
+        <button
+          type="submit"
+          style={{ width: "100%", padding: "12px", cursor: "pointer" }}
+        >
           Login
         </button>
 

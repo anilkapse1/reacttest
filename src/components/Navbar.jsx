@@ -1,14 +1,20 @@
-
-import { Link, NavLink } from "react-router-dom";
-import "./Navbar.css";
+import { NavLink, useNavigate } from "react-router-dom";
+import "./Navbar.css"
 
 function Navbar() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userEmail");
+
+    navigate("/login", { replace: true });
+  };
+
   return (
     <nav className="navbar">
 
-      <Link to="/" className="logo">
-        MyWebsite
-      </Link>
+      <div className="logo">MyWebsite</div>
 
       <div className="nav-links">
         <NavLink to="/" end>Home</NavLink>
@@ -17,11 +23,9 @@ function Navbar() {
         <NavLink to="/contact">Contact</NavLink>
       </div>
 
-      <div className="nav-right">
-        <Link to="/login" className="login-btn">
-          Login
-        </Link>
-      </div>
+      <button onClick={handleLogout}>
+        Logout
+      </button>
 
     </nav>
   );
